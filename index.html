@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
-/* Curso Robótica: amarillo Ceibal + colores de ladrillo. Cada pantalla = una idea. Botones con forma de ladrillo. */
+/* Curso Robótica: amarillo + colores de ladrillo. Cada pantalla = una idea. Botones con forma de ladrillo. */
 :root{
   --primario:#FFC800; --primario-osc:#05428F; --primario-claro:#FFE27A; --primario-tinte:#FFF6D1;
   --rojo:#E2203F; --azul:#05428F; --verde:#30A936; --celeste:#86CEE0; --naranja:#F39219;
@@ -59,7 +59,6 @@ button.brick[disabled]{opacity:.45;cursor:not-allowed}
 
 /* ===== Cabecera ===== */
 .top{display:flex;align-items:center;gap:12px;padding:4px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--linea);background:var(--bg)}
-.logo-ceibal{height:24px;width:auto;color:var(--fg);flex:none}
 .marca{font-weight:900;font-size:1rem;line-height:1.1;display:flex;flex-direction:column}
 .marca span{font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .top .acciones{margin-left:auto;display:flex;gap:4px;align-items:center}
@@ -235,7 +234,6 @@ textarea.reflex:focus{border-color:var(--enlace);outline:none}
 .mosaico .cifra{font-size:2.1rem;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
 .mosaico small{font-size:.8rem;font-weight:700}
 .cierre{padding:30px 24px 34px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;text-align:center}
-.cierre .logo-ceibal{height:40px;color:#1D1D1B;--logo-hoja:#1D1D1B}
 .cierre b{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900}
 
 /* ===== Simulador ===== */
@@ -522,7 +520,7 @@ body.modo-comp .nota-sonido{top:auto;bottom:10px}
 </style>
 <header class="top">
   <span class="prueba" title="Recurso en validación: todavía no es la versión oficial">Versión en prueba</span>
-  <div class="marca">Rumbo a la liga · SPIKE<span>ShanUKI · Robótica · ANEP Ceibal</span></div>
+  <div class="marca">Rumbo a la liga · SPIKE<span>ShanUKI · Robótica</span></div>
   <div class="acciones">
     <button class="icono-btn" id="b-menos" aria-label="Achicar la letra">A−</button>
     <button class="icono-btn" id="b-mas" aria-label="Agrandar la letra">A+</button>
@@ -617,7 +615,7 @@ const ICON = {
 function pintarIconos(raiz = document) { $$('[data-i]', raiz).forEach(e => { if (!e.dataset.pintado) { e.innerHTML = ICON[e.dataset.i] || ''; e.dataset.pintado = 1; } }); }
 
 /* ---------- Estado y bitácora (claves propias de este recurso) ---------- */
-const CLAVE = 'shanuki_ceibal_spike_liga_v1';
+const CLAVE = 'shanuki_spike_liga_v1';
 const S = { programas: {}, resultados: {}, visitadas: [], nombre: '', grupo: '', fs: 16, tema: null, pagina: 'inicio', guiaVista: false, variante: {}, fallos: {},
   areas: {}, vv: {}, estrategia: null, cuaderno: {}, autoeval: {}, val: {}, torneo: { rondas: [], mejor: 0, mejorHoja: null }, hojas: {}, robots: [null, null, null], robotAct: 0, estrategias: {}, vvb: {} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(CLAVE)) || {}); } catch (e) { }
@@ -1559,10 +1557,10 @@ function htmlCreditos() {
   const a = u => `<a href="${u}" target="_blank" rel="noopener" style="color:var(--enlace)">${u}</a>`;
   return `<details class="mas"><summary>Créditos e inspiración</summary><div class="dentro"><ul class="creditos" style="overflow-wrap:anywhere">
     <li>Inspirado en la unidad Competition Ready de LEGO Education SPIKE Prime (${a('https://spike.legoeducation.com/prime/unit-plans/blt4b49bd6ee0bde119')}) y en el formato de FIRST LEGO League Challenge (${a('https://www.firstinspires.org/programs/fll/game-and-season')}). </li>
-    <li>Mesa de práctica «Humedales del Uruguay»: mesa y misiones originales de este recurso (ShanUKI · Ceibal). No es una mesa oficial.</li>
+    <li>Mesa de práctica «Humedales del Uruguay»: mesa y misiones originales de este recurso (ShanUKI). No es una mesa oficial.</li>
     <li>Mesa BIOGLOW: reproducción esquemática de la mesa oficial de FIRST LEGO League Challenge 2026-2027, hecha con el reglamento y el plano público de la temporada (${a('https://www.firstlegoleague.org/season')}). Los puntajes son los oficiales; los modelos están simplificados y la posición de cada uno es aproximada. Para competir, usa siempre el reglamento oficial y sus actualizaciones.</li>
     <li>Herramientas: Three.js, Blockly, jsPDF y html2canvas (software libre).</li>
-    <li>Diseño y corrección automática: ShanUKI · Ceibal.</li></ul>
+    <li>Diseño y corrección automática: ShanUKI.</li></ul>
     <p class="nota-chica">LEGO, SPIKE y FIRST son marcas de sus dueños; este recurso no está afiliado.</p></div></details>`;
 }function htmlInicio() {
   const sig = siguientePendiente(); const empezado = S.visitadas.length > 0; const pSig = PAGINAS.find(p => p.id === sig);
@@ -3515,7 +3513,7 @@ function armarPaginasPdf() {
     const lineas = ev.split('\n'); for (let i = 0; i < lineas.length; i += 40) { const trozo = lineas.slice(i, i + 40); B.push({ h: 36 + trozo.length * 15.5, html: `<div><b>${esc(NOMBRE[id])}${i ? ' (cont.)' : ''}</b><pre>${esc(trozo.join('\n'))}</pre></div>` }); }
   });
   const cuerpos = [portada].concat(paginarBloques(B, 900).map(p => p.join('')));
-  const pie = `Versión en prueba · Generado el ${fmtFecha(ahora)} a las ${fmtHora(ahora)} · ANEP / Ceibal · ceibal.edu.uy`;
+  const pie = `Versión en prueba · Generado el ${fmtFecha(ahora)} a las ${fmtHora(ahora)}`;
   return cuerpos.map((c, i) => `<div class="pdf-page"><div class="cabpdf"><b>Rumbo a la liga · ${esc(nombre)}</b><span>Grupo ${esc(grupo)}</span></div>${c}<div class="pie"><span>${pie}</span><span>Página ${i + 1} de ${cuerpos.length}</span></div></div>`);
 }
 async function descargarPdf() {
