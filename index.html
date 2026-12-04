@@ -1481,12 +1481,15 @@ function pintarPasos() {
     }).join('')}</div></div>`).join('');
   pintarIconos($('#pasos'));
   $$('#pasos .pb').forEach(b => b.onclick = () => irA(b.dataset.p));
-  $('#pasos .actual')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  /* Solo desplaza la barra de pasos hacia los costados: scrollIntoView movía toda la página en tablet vertical. */
+  const nav = $('#pasos'), act = $('#pasos .actual');
+  if (nav && act) { const r = act.getBoundingClientRect(), rn = nav.getBoundingClientRect(); if (r.left < rn.left) nav.scrollLeft += r.left - rn.left - 16; else if (r.right > rn.right) nav.scrollLeft += r.right - rn.right + 16; }
 }
 
 /* ---------- Navegación ---------- */
+function cerrarEditoresBlockly() { try { Blockly.hideChaff(); Blockly.WidgetDiv.hide(); Blockly.DropDownDiv.hideWithoutAnimation(); } catch (e) { } }
 function irA(pid, act) {
-  detener();
+  cerrarEditoresBlockly(); detener();
   S.pagina = pid;
   document.body.classList.toggle('modo-sim', !!act);
   if (pid !== 'inicio' && pid !== 'faq' && !S.visitadas.includes(pid)) S.visitadas.push(pid);
@@ -2068,7 +2071,7 @@ function estrategiaTexto(mesa = 'humedales') {
 }
 function conectarPlan() {
   const raiz = $('#plan'); if (!raiz) return; const mesa = raiz.dataset.mesa || 'humedales';
-  const pintar = foco => { $('#plan-cols').innerHTML = htmlPlanCols(mesa); $('#plan-barra').innerHTML = htmlPlanBarra(mesa); if (foco) $(foco, raiz)?.focus(); };
+  const pintar = foco => { $('#plan-cols').innerHTML = htmlPlanCols(mesa); $('#plan-barra').innerHTML = htmlPlanBarra(mesa); if (foco) $(foco, raiz)?.focus({ preventScroll: true }); };
   raiz.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.up) { ordenarMision(b.dataset.up, -1, mesa); pintar(`[data-up="${b.dataset.up}"]`); } else if (b.dataset.dn) { ordenarMision(b.dataset.dn, 1, mesa); pintar(`[data-dn="${b.dataset.dn}"]`); } });
   raiz.addEventListener('change', e => { const t = e.target; if (t.dataset.sel) { moverMision(t.dataset.sel, Number(t.value), mesa); pintar(`[data-sel="${t.dataset.sel}"]`); } });
   raiz.addEventListener('input', e => { const t = e.target; if (t.dataset.seg !== undefined) { plan(mesa).seg[Number(t.dataset.seg)] = clamp(Number(t.value) || 0, 0, 300); guardar(); $('#plan-barra').innerHTML = htmlPlanBarra(mesa); } });
@@ -2148,7 +2151,7 @@ const POST = {
     $('#b-rev-proy').onclick = revisarProy;
   },
   m4b: () => {
-    $('#autoeval').onclick = e => { const b = e.target.closest('button[data-ae]'); if (!b) return; iniciarSiHaceFalta('val1'); S.autoeval[b.dataset.ae] = Number(b.dataset.k); guardar(); $('#autoeval').innerHTML = htmlAutoeval(); $(`#autoeval [data-ae="${b.dataset.ae}"][data-k="${b.dataset.k}"]`)?.focus(); };
+    $('#autoeval').onclick = e => { const b = e.target.closest('button[data-ae]'); if (!b) return; iniciarSiHaceFalta('val1'); S.autoeval[b.dataset.ae] = Number(b.dataset.k); guardar(); $('#autoeval').innerHTML = htmlAutoeval(); $(`#autoeval [data-ae="${b.dataset.ae}"][data-k="${b.dataset.k}"]`)?.focus({ preventScroll: true }); };
     $('#sits').onchange = e => { const t = e.target; if (t.name?.startsWith('sit')) { iniciarSiHaceFalta('val1'); S.val[Number(t.name.slice(3))] = Number(t.value); guardar(); } };
     $('#b-rev-val').onclick = revisarVal;
   },
@@ -2536,12 +2539,13 @@ function texturaCampo(cfg) {
     if (p.txt) { g.fillStyle = p.color === 'amarillo' ? '#1D1D1B' : '#FFFFFF'; g.font = 'bold 24px Montserrat, Verdana, sans-serif'; g.textAlign = 'center'; g.fillText(p.txt, (p.x0 + p.x1) / 2 * s, (H - (p.y0 + p.y1) / 2) * s + 8); g.textAlign = 'left'; }
   });
   if (cfg.bio) { pintarBioglowEncima(g, s, H); const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); return tex; }
-  g.strokeStyle = 'rgba(5,66,143,.26)'; g.lineWidth = 1.5;
-  for (let x = 0; x <= W; x += 10) { g.beginPath(); g.moveTo(x * s, 0); g.lineTo(x * s, cv.height); g.stroke(); }
-  for (let y = 0; y <= H; y += 10) { g.beginPath(); g.moveTo(0, y * s); g.lineTo(cv.width, y * s); g.stroke(); }
-  g.fillStyle = 'rgba(29,29,27,.72)'; g.font = 'bold 17px Montserrat, Verdana, sans-serif';
-  for (let x = 20; x < W; x += 20) g.fillText(String(x), x * s + 3, cv.height - 6);
-  for (let y = 20; y < H; y += 20) g.fillText(String(y), 4, (H - y) * s - 4);
+  /* Grilla de 10 cm bien visible desde la cámara 2; cada 50 cm, una línea más gruesa. */
+  for (let x = 0; x <= W; x += 10) { const f = x % 50 === 0; g.strokeStyle = f ? 'rgba(5,66,143,.75)' : 'rgba(5,66,143,.48)'; g.lineWidth = f ? 4 : 2; g.beginPath(); g.moveTo(x * s, 0); g.lineTo(x * s, cv.height); g.stroke(); }
+  for (let y = 0; y <= H; y += 10) { const f = y % 50 === 0; g.strokeStyle = f ? 'rgba(5,66,143,.75)' : 'rgba(5,66,143,.48)'; g.lineWidth = f ? 4 : 2; g.beginPath(); g.moveTo(0, (H - y) * s); g.lineTo(cv.width, (H - y) * s); g.stroke(); }
+  g.font = 'bold 22px Montserrat, Verdana, sans-serif'; g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = '#05428F'; g.lineJoin = 'round';
+  const rot = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };
+  for (let x = 10; x < W; x += 10) rot(String(x), x * s + 3, cv.height - 6);
+  for (let y = 10; y < H; y += 10) rot(String(y), 4, (H - y) * s - 4);
   (cfg.zonas || []).forEach(z => {
     const col = COLOR_PISO[z.color] || '#05428F', x = z.x0 * s, y = (H - z.y1) * s, w = (z.x1 - z.x0) * s, h = (z.y1 - z.y0) * s;
     g.globalAlpha = .32; g.fillStyle = col; g.fillRect(x, y, w, h); g.globalAlpha = 1;
@@ -2574,7 +2578,7 @@ function pintarBioglow(g, s, H, rnd) {
   g.fillStyle = '#9AA3AA'; g.fillRect(...P(138, 30), 54 * s, 30 * s); g.fillStyle = '#7C8791'; g.fillRect(...P(150, 50), 40 * s, 18 * s);   /* ciudad y puerto */
   g.fillStyle = '#B8873B'; g.beginPath(); g.moveTo(...P(30, 60)); g.lineTo(...P(52, 74)); g.lineTo(...P(60, 52)); g.lineTo(...P(40, 40)); g.fill();   /* senderos */
   /* Grilla del plano oficial: columnas A–J y filas 1–6, cada 20 cm sobre la alfombra. */
-  g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1.5;
+  g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2;
   for (let x = 18; x <= 218; x += 20) { g.beginPath(); g.moveTo(x * s, (H - 113.4) * s); g.lineTo(x * s, H * s); g.stroke(); }
   for (let y = 20; y < 113; y += 20) { g.beginPath(); g.moveTo(18 * s, (H - y) * s); g.lineTo(218 * s, (H - y) * s); g.stroke(); }
 }
@@ -3566,7 +3570,7 @@ function revelar(raiz, contenedores, tarjetas) {
   if (!raiz) return;
   const els = [];
   const marcar = (c, prof) => [...c.children].forEach((h, i) => {
-    if (h.matches('button, summary + button, .tpl, .plegar, .tira, script, style, canvas')) return;
+    if (h.matches('button, summary + button, .tpl, .plegar, .tira, .pie-nav, script, style, canvas')) return;
     if (prof < 4 && h.matches(contenedores)) { marcar(h, prof + 1); return; }
     h.classList.add('rv'); h.style.setProperty('--rd', (i % 6) * 70 + 'ms'); els.push(h);
     if (prof < 4 && tarjetas && h.matches(tarjetas)) marcar(h, prof + 1);
@@ -3578,7 +3582,7 @@ function revelar(raiz, contenedores, tarjetas) {
     const e = en.target;
     if (en.isIntersecting) { e.classList.remove('arriba'); e.classList.add('en'); }
     else { e.classList.remove('en'); e.classList.toggle('arriba', !!en.rootBounds && en.boundingClientRect.top < en.rootBounds.top); }
-  }), { root: sc, rootMargin: '-9% 0px -7% 0px', threshold: 0 });
+  }), { root: sc, rootMargin: '-6% 0px 0px 0px', threshold: 0 });
   els.forEach(e => obsRv.observe(e));
 }
 /* ---------- Paneles que se contraen, tarjetas plegables y zoom de los bloques ---------- */
