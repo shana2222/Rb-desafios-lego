@@ -499,6 +499,16 @@ body.modo-comp .nota-sonido{top:auto;bottom:10px}
 .tg-fantasma img,.tg-fantasma svg{max-width:100%;max-height:100%}
 body.tg-arrastrando{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .tg-lista{margin-top:12px}
+.plan-pregunta{display:flex;flex-direction:column;gap:6px;padding:12px 14px}.plan-pregunta .botones{display:flex;flex-wrap:wrap;gap:8px}
+.plan-resumen{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:2px;font-size:.86rem}
+.que-hacer{background:var(--sup);border-radius:8px;padding:12px 14px}.que-hacer h3{font-size:1rem;margin:0 0 6px}
+.que-hacer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.que-hacer li{display:flex;flex-direction:column;gap:1px;font-size:.84rem;line-height:1.35}
+.que-hacer .qh-cab{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.que-hacer .qh-cab small{margin-left:auto;font-weight:800;color:var(--muted)}
+.que-hacer .qh-txt{color:var(--muted)}
+.que-hacer .qh-grupo{font-weight:900;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--enlace);margin-top:4px}
+.plan-modal .plan-cols.seis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:700px){.plan-modal .plan-cols.seis{grid-template-columns:1fr 1fr}}
 #armado:has(#taller-g){align-self:center;width:min(1400px,calc(100vw - 32px));max-width:none}
 .tg-rev{border:2px solid #E4D8C6;border-radius:8px;padding:0 10px}.tg-rev[open]{padding-bottom:10px}
 .tg-rev summary{cursor:pointer;font-weight:800;padding:8px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1588,7 +1598,7 @@ Object.assign(ACT, {
   torneo: { ...baseBio, accesorio: 'brazo', comp: { modo: 'torneo', rondas: 3 }, salidas: 6, etiqueta: 'Torneo',
     titulo: 'Torneo BIOGLOW: 3 rondas', situacion: 'Tres rondas oficiales en la mesa BIOGLOW. Cuenta tu mejor ronda, como en la liga.',
     objetivo: 'Juega las 3 rondas. Tu nota sale de tu mejor ronda: misiones e inspección (meta 280) y fichas de precisión.',
-    pasos: ['Tus programas del partido BIOGLOW ya están cargados.', 'Cada ronda es un partido completo con reloj y fichas.', 'Mejora entre ronda y ronda: solo cuenta la mejor.'],
+    pasos: ['Antes de la ronda 1, decidan el orden de las misiones y armen su plan (abajo).', 'Lean qué hay que hacer en cada misión: está siempre en la lista de abajo.', 'Tus programas del partido BIOGLOW ya están cargados: una salida por pestaña.', 'Cada ronda es un partido completo con reloj y fichas. Entre ronda y ronda, revisen el plan: solo cuenta la mejor.'],
     analiza: '¿Qué te hizo perder puntos en la ronda anterior?',
     pista: 'Corrige primero lo que provocó interrupciones: las fichas valen hasta 50 puntos.',
     criterios: [['Misiones e inspección de tu mejor ronda (meta: 280)', 7], ['Fichas de precisión de tu mejor ronda', 3]],
@@ -1863,7 +1873,7 @@ const LECTURAS = {
     <div class="tarjeta"><h3>Tus desafíos</h3>${desafios('b3')}</div>`,
   b4: () => `${cabeza('b4', 'Estrategia y partido BIOGLOW', 'Reparte las 15 misiones en hasta 6 salidas y juega un partido completo.')}
     <div class="tarjeta"><h3>Planificador de estrategia</h3><p class="lead">Arrastra cada misión a una salida, o usa ↑ ↓ y el menú.</p>
-      <div id="plan" data-mesa="bioglow"><div id="plan-cols">${htmlPlanCols('bioglow')}</div><div id="plan-barra">${htmlPlanBarra('bioglow')}</div></div>
+      <div id="plan" data-mesa="bioglow"><div id="plan-cols" data-plan-cols>${htmlPlanCols('bioglow')}</div><div id="plan-barra" data-plan-barra>${htmlPlanBarra('bioglow')}</div></div>
       <p class="nota-chica">Tu plan se guarda y va al reporte. Mide los segundos de cada salida en los desafíos de práctica.</p></div>
     ${donde('Logística', 'Una empresa de reparto ordena las entregas por zona para no cruzar la ciudad muchas veces.')}
     <div class="tarjeta"><h3>Tu desafío</h3>${desafios('b4')}</div>`,
@@ -1995,7 +2005,7 @@ const LECTURAS = {
       <div class="brick c-ro mini"><span class="ico" data-i="play"></span><b>Compara</b><span class="t">La barra muestra si entras en 2:30.</span></div>
     </div>
     <div class="tarjeta"><h3>Planificador de estrategia</h3><p class="lead">Arrastra cada misión a una salida, o usa ↑ ↓ y el menú.</p>
-      <div id="plan" data-mesa="humedales"><div id="plan-cols">${htmlPlanCols('humedales')}</div><div id="plan-barra">${htmlPlanBarra('humedales')}</div></div>
+      <div id="plan" data-mesa="humedales"><div id="plan-cols" data-plan-cols>${htmlPlanCols('humedales')}</div><div id="plan-barra" data-plan-barra>${htmlPlanBarra('humedales')}</div></div>
       <p class="nota-chica">Tu plan se guarda y va al reporte. Prueba tus salidas en «Misión por misión» para estimar mejor los segundos.</p></div>
     ${donde('Carrera de relevos', 'En una carrera de relevos, el orden de los corredores y el tiempo de cada tramo deciden el resultado.')}
     <div class="tarjeta"><h3>Tu desafío</h3>${desafios('m3c')}</div>`,
@@ -2033,6 +2043,7 @@ const LECTURAS = {
       <div class="brick c-am mini"><span class="ico" data-i="reporte"></span><b>La mejor</b><span class="t">Solo cuenta tu mejor puntaje.</span></div>
       <div class="brick c-ro mini"><span class="ico" data-i="mundo"></span><b>Podio</b><span class="t">Compara con 3 equipos virtuales.</span></div>
     </div>
+    <div class="tarjeta"><h3>Antes de jugar</h3>${htmlPreguntaPlan('bioglow')}${htmlQueHacer('bioglow')}</div>
     <div class="tarjeta"><h3>Tu torneo</h3>${desafios('m5a')}${htmlRondas()}${S.torneo.rondas.length >= 3 ? '<div><button class="btn-txt" id="b-torneo-otra">Jugar de nuevo el torneo</button></div>' : ''}</div>
     <div class="tarjeta"><h3>Podio</h3>${htmlPodio()}<p class="nota-chica">Los equipos virtuales tienen puntajes fijos: ${EQUIPOS_VIRTUALES.map(e => e.p).join(', ')}.</p></div>
     ${donde('Deportes', 'En un campeonato de natación cuenta la mejor marca de cada nadador, no el promedio.')}
@@ -2381,17 +2392,49 @@ function estrategiaTexto(mesa = 'humedales') {
   L.push(`Total estimado: ${planSeg(p)} s de ${RELOJ} s · puntos posibles en misiones: ${planPuntos(p, mesa)} de ${MESAS[mesa].maxMis}`);
   return L.join('\n');
 }
-function conectarPlan() {
-  const raiz = $('#plan'); if (!raiz) return; const mesa = raiz.dataset.mesa || 'humedales';
-  const pintar = foco => { $('#plan-cols').innerHTML = htmlPlanCols(mesa); $('#plan-barra').innerHTML = htmlPlanBarra(mesa); if (foco) $(foco, raiz)?.focus({ preventScroll: true }); };
+function conectarPlan(raiz = $('#plan')) {
+  if (!raiz || raiz.nodeType !== 1) raiz = $('#plan'); if (!raiz) return; const mesa = raiz.dataset.mesa || 'humedales';
+  const pintar = foco => { raiz.querySelector('[data-plan-cols]').innerHTML = htmlPlanCols(mesa); raiz.querySelector('[data-plan-barra]').innerHTML = htmlPlanBarra(mesa); if (foco) $(foco, raiz)?.focus({ preventScroll: true }); };
   raiz.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.up) { ordenarMision(b.dataset.up, -1, mesa); pintar(`[data-up="${b.dataset.up}"]`); } else if (b.dataset.dn) { ordenarMision(b.dataset.dn, 1, mesa); pintar(`[data-dn="${b.dataset.dn}"]`); } });
   raiz.addEventListener('change', e => { const t = e.target; if (t.dataset.sel) { moverMision(t.dataset.sel, Number(t.value), mesa); pintar(`[data-sel="${t.dataset.sel}"]`); } });
-  raiz.addEventListener('input', e => { const t = e.target; if (t.dataset.seg !== undefined) { plan(mesa).seg[Number(t.dataset.seg)] = clamp(Number(t.value) || 0, 0, 300); guardar(); $('#plan-barra').innerHTML = htmlPlanBarra(mesa); } });
+  raiz.addEventListener('input', e => { const t = e.target; if (t.dataset.seg !== undefined) { plan(mesa).seg[Number(t.dataset.seg)] = clamp(Number(t.value) || 0, 0, 300); guardar(); raiz.querySelector('[data-plan-barra]').innerHTML = htmlPlanBarra(mesa); } });
   raiz.addEventListener('dragstart', e => { const m = e.target.closest?.('[data-m]'); if (m) { e.dataTransfer.setData('text/plain', m.dataset.m); e.dataTransfer.effectAllowed = 'move'; } });
   raiz.addEventListener('dragover', e => { const c = e.target.closest?.('.plan-col'); if (c) { e.preventDefault(); $$('.plan-col', raiz).forEach(x => x.classList.toggle('sobre', x === c)); } });
   raiz.addEventListener('drop', e => { const c = e.target.closest?.('.plan-col'), id = e.dataTransfer.getData('text/plain'); if (c && id) { e.preventDefault(); moverMision(id, Number(c.dataset.dest), mesa); pintar(); } });
   raiz.addEventListener('dragend', () => $$('.plan-col', raiz).forEach(x => x.classList.remove('sobre')));
 }
+/* Antes de jugar en la mesa: ¿ya decidieron el orden de las misiones? Y, siempre a la vista, qué hay que hacer en cada misión. */
+function htmlPreguntaPlan(mesa) {
+  const p = plan(mesa), tiene = p.s.some(l => l.length), M = MESAS[mesa];
+  if (!tiene) return `<div class="brick c-am plan-pregunta"><b>¿Ya decidieron en qué orden van a hacer las misiones?</b>
+    <span>Antes de jugar, armen su plan: qué misiones van en cada salida y en qué orden. Así programan salida por salida y no pierden tiempo en la mesa.</span>
+    <div class="botones"><button class="brick c-bl chico" data-plan-abrir="${mesa}" data-plan-resp="si">Sí, ya lo decidimos: anotarlo</button><button class="brick c-bl chico" data-plan-abrir="${mesa}" data-plan-resp="no">Todavía no: armar el plan</button></div></div>`;
+  const libres = M.misiones.filter(m => !p.s.some(l => l.includes(m.id))).length;
+  return `<div class="brick c-ve plan-pregunta"><b>Su plan</b>
+    <ol class="plan-resumen">${p.s.map((l, i) => l.length ? `<li><b>Salida ${i + 1}:</b> ${l.join(' → ')}${Number(p.seg[i]) ? ` · ${Number(p.seg[i])} s` : ''}</li>` : '').join('')}</ol>
+    <span class="nota-chica">${planSeg(p) ? `Tiempo estimado: ${planSeg(p)} s de ${RELOJ} s. ` : ''}Puntos posibles en misiones: ${planPuntos(p, mesa)} de ${M.maxMis}.${libres ? ` Quedan ${libres} misiones sin asignar.` : ''}</span>
+    <div class="botones"><button class="brick c-bl chico" data-plan-abrir="${mesa}">Cambiar el plan</button></div></div>`;
+}
+function htmlQueHacer(mesa) {
+  const p = plan(mesa), M = MESAS[mesa], usadas = new Set(p.s.flat());
+  const item = id => { const m = misionDe(id, mesa); return `<li><span class="qh-cab"><b>${m.id}</b> ${esc(m.n)}<small>${m.max} pts</small></span><span class="qh-txt">${esc(m.txt)}</span></li>`; };
+  const grupos = p.s.map((l, i) => l.length ? `<li class="qh-grupo">Salida ${i + 1}</li>${l.map(item).join('')}` : '').join('');
+  const libres = M.misiones.filter(m => !usadas.has(m.id));
+  return `<div class="que-hacer"><h3>Qué hacer en cada misión</h3><ul>${grupos}${libres.length ? `${grupos ? '<li class="qh-grupo">Sin asignar a una salida</li>' : ''}${libres.map(m => item(m.id)).join('')}` : ''}</ul></div>`;
+}
+function abrirPlanModal(mesa, resp) {
+  $('#modal-raiz').innerHTML = `<div class="modal-fondo" id="modal-fondo"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="t-plan">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="t-plan" style="font-weight:900;font-size:1.3rem">Su plan para la mesa ${esc(MESAS[mesa].nombre)}</h2><button class="icono-btn" id="b-cerrar-modal">Listo ✓</button></div>
+    <p class="lead">${resp === 'si' ? 'Anoten el orden que decidieron.' : resp === 'no' ? 'Decidan juntos: ¿qué misiones están cerca de cada HOME? ¿Cuáles valen más por segundo?'  : 'Cambien lo que necesiten.'} Arrastren cada misión a una salida, o usen ↑ ↓ y el menú. Anoten cuántos segundos estiman por salida.</p>
+    <div class="plan-modal" data-mesa="${mesa}"><div data-plan-cols>${htmlPlanCols(mesa)}</div><div data-plan-barra>${htmlPlanBarra(mesa)}</div></div></div></div>`;
+  conectarPlan($('#modal-raiz .plan-modal'));
+  const cerrar = () => { cerrarModal(); registrar(actActual || 'torneo', 'plan', estrategiaTexto(mesa).split('\n').slice(1, 3).join(' · ') || 'sin plan'); if (actActual) pintarConsigna(actActual); else if (S.pagina) irA(S.pagina); };
+  $('#b-cerrar-modal').onclick = cerrar;
+  $('#modal-fondo').addEventListener('click', e => { if (e.target.id === 'modal-fondo') cerrar(); });
+  $('#modal-fondo').addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+  $('#b-cerrar-modal').focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-plan-abrir]'); if (b) abrirPlanModal(b.dataset.planAbrir, b.dataset.planResp); });
 /* ¿Vale o no vale? */
 function vvResponder(i, r) {
   const v = VV[i], ok = (r === 1) === v.vale; S.vv[i] = { r, ok }; guardar(); registrar('vv', 'respuesta', `Ítem ${i + 1}: ${ok ? 'correcto' : 'incorrecto'}`);
@@ -3593,6 +3636,7 @@ function panelPartido(id) {
   return `<div class="brick c-gr panel-partido"><b>${torneo ? `Ronda ${P.ronda} de ${cp.rondas}` : cp.modo === 'practica' ? 'Tus salidas' : 'Partido'}</b>
       ${lista ? `<ul>${lista}</ul>` : '<p class="nota-chica">Aún no saliste. Elige el área de lanzamiento y pulsa Ejecutar.</p>'}
       ${botones ? `<div class="botones">${botones}</div>` : ''}${id === 'partido1' || id === 'partidoB' ? `<button class="btn-txt" id="b-plan" data-p="${id === 'partidoB' ? 'b4' : 'm3c'}" style="align-self:flex-start">Ver mi estrategia</button>` : ''}</div>
+    ${id === 'torneo' || id === 'partidoB' ? htmlPreguntaPlan('bioglow') + htmlQueHacer('bioglow') : ''}
     <details class="mas"><summary>Tabla de puntos</summary><div class="dentro">${tablaPuntosHtml(mesaDe(id))}</div></details>`;
 }
 
