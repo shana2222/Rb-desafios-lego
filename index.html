@@ -661,13 +661,13 @@ const fmtHora = t => new Date(t).toLocaleTimeString('es-UY', { hour: '2-digit', 
 const fmtFecha = t => new Date(t).toLocaleDateString('es-UY');
 registrar('—', 'sesion');
 
-/* ---------- Unidad: 7 módulos, 20 pasos. ---------- */
+/* ---------- Unidad: 7 módulos, 21 pasos. ---------- */
 const MODULOS = [
   { n: 'Módulo 1', t: 'Arma tu robot', c: 'c-am', paginas: ['arm'] },
   { n: 'Módulo 2', t: 'Primeros pasos', c: 'c-ve', paginas: ['p1a', 'p1b'] },
   { n: 'Módulo 3', t: 'Campamento de sensores', c: 'c-az', paginas: ['m1a', 'm1b', 'm1c', 'm1r'] },
   { n: 'Módulo 4', t: 'Herramientas de competencia', c: 'c-ro', paginas: ['m2a', 'm2b', 'm2r'] },
-  { n: 'Módulo 5', t: 'Mesa de práctica', c: 'c-ce', paginas: ['m3a', 'm3b', 'm3c'] },
+  { n: 'Módulo 5', t: 'Mesa de práctica', c: 'c-ce', paginas: ['m3g', 'm3a', 'm3b', 'm3c'] },
   { n: 'Módulo 6', t: 'Proyecto y valores', c: 'c-na', paginas: ['m4a', 'm4b'] },
   { n: 'Módulo 7', t: 'Desafío BIOGLOW', c: 'c-ve', paginas: ['b1', 'b2', 'b3', 'b4', 'm5a'] }
 ];
@@ -683,6 +683,7 @@ const PAGINAS = [
   { id: 'm2a', t: 'Mis bloques', acts: ['myb1'] },
   { id: 'm2b', t: 'Base avanzada y accesorios', acts: ['acc1', 'acc2'] },
   { id: 'm2r', t: 'Reto del módulo: misión con accesorio', acts: ['mis1'] },
+  { id: 'm3g', t: 'Líneas guía hasta la misión', acts: ['gui1'] },
   { id: 'm3a', t: 'Reglas de la mesa de práctica', acts: [], ok: () => VV.every((_, i) => S.vv[i]?.ok) },
   { id: 'm3b', t: 'Misión por misión', acts: ['pr1', 'pr2'] },
   { id: 'm3c', t: 'Estrategia y partido de práctica', acts: ['partido1'] },
@@ -699,12 +700,12 @@ const NOMBRE = {
   arm1: 'Arma tu robot', pri1: 'Primer viaje', pri2: 'Ida y vuelta en rotaciones', pri3: 'Ruta en L', pri4: 'Escalera',
   gyro1: 'Recto de verdad', gyro2: 'Cuadrado perfecto', dist1: 'Frena frente al modelo', col1: 'Escuádrate en la línea', col2: 'Sigue la línea',
   ent1: 'Reto del módulo 3: recorrido de entrenamiento', myb1: 'Tu propio bloque', acc1: 'Baja el brazo', acc2: 'Engancha y entrega',
-  mis1: 'Reto del módulo 4: misión con accesorio', pr1: 'Compuerta y nido (M1 + M2)', pr2: 'Residuos, sensor y juncos (M3, M4, M5)', partido1: 'Partido de práctica (humedales)',
+  mis1: 'Reto del módulo 4: misión con accesorio', gui1: 'Línea guía hasta la palanca', pr1: 'Compuerta y nido (M1 + M2)', pr2: 'Residuos, sensor y juncos (M3, M4, M5)', partido1: 'Partido de práctica (humedales)',
   proy1: 'Cuaderno de ingeniería', val1: 'Profesionalismo amable',
-  bio1: 'BIOGLOW · línea del bosque', bio2: 'BIOGLOW · dron y semillas (M01, M02)', bio3: 'BIOGLOW · roca, hojas y raíces (M03–M05)', bio4: 'BIOGLOW · árbol y hongos (M06–M09)', bio5: 'BIOGLOW · este y muelles (M11–M15)',
+  bio1: 'BIOGLOW · línea del bosque', bio2: 'BIOGLOW · vigilancia y semillas (M01, M02)', bio3: 'BIOGLOW · roca, hojas y raíces (M03–M05)', bio4: 'BIOGLOW · árbol y hongos (M06–M09)', bio5: 'BIOGLOW · este y muelles (M11–M15)',
   partidoB: 'Partido BIOGLOW', torneo: 'Torneo BIOGLOW', vv: '¿Vale o no vale?', vvb: 'Reglas BIOGLOW', '—': 'Sesión'
 };
-const EVALUABLES = ['arm1', 'pri1', 'pri2', 'pri3', 'pri4', 'gyro1', 'gyro2', 'dist1', 'col1', 'col2', 'ent1', 'myb1', 'acc1', 'acc2', 'mis1', 'pr1', 'pr2', 'partido1', 'proy1', 'val1', 'bio1', 'bio2', 'bio3', 'bio4', 'bio5', 'partidoB', 'torneo'];
+const EVALUABLES = ['arm1', 'pri1', 'pri2', 'pri3', 'pri4', 'gyro1', 'gyro2', 'dist1', 'col1', 'col2', 'ent1', 'myb1', 'acc1', 'acc2', 'mis1', 'gui1', 'pr1', 'pr2', 'partido1', 'proy1', 'val1', 'bio1', 'bio2', 'bio3', 'bio4', 'bio5', 'partidoB', 'torneo'];
 /* Los pesos suman 1. `n` es el nombre que se muestra en el reporte. */
 const PESOS = [
   { ids: ['arm1'], w: .06, n: 'armado del robot' },
@@ -712,10 +713,11 @@ const PESOS = [
   { ids: ['gyro1'], w: .03, n: 'recto de verdad' }, { ids: ['gyro2'], w: .03, n: 'cuadrado perfecto' }, { ids: ['dist1'], w: .03, n: 'frena frente al modelo' },
   { ids: ['col1'], w: .03, n: 'escuádrate en la línea' }, { ids: ['col2'], w: .03, n: 'sigue la línea' }, { ids: ['ent1'], w: .05, n: 'reto del módulo 3' },
   { ids: ['myb1'], w: .03, n: 'tu propio bloque' }, { ids: ['acc1'], w: .015, n: 'baja el brazo' }, { ids: ['acc2'], w: .015, n: 'engancha y entrega' }, { ids: ['mis1'], w: .04, n: 'reto del módulo 4' },
-  { ids: ['pr1'], w: .025, n: 'misiones M1 y M2 (práctica)' }, { ids: ['pr2'], w: .025, n: 'misiones M3, M4 y M5 (práctica)' }, { ids: ['partido1'], w: .05, n: 'partido de práctica' },
+  { ids: ['gui1'], w: .03, n: 'línea guía hasta la misión' },
+  { ids: ['pr1'], w: .025, n: 'misiones M1 y M2 (práctica)' }, { ids: ['pr2'], w: .025, n: 'misiones M3, M4 y M5 (práctica)' }, { ids: ['partido1'], w: .04, n: 'partido de práctica' },
   { ids: ['proy1'], w: .05, n: 'proyecto de innovación' }, { ids: ['val1'], w: .04, n: 'profesionalismo amable' },
   { ids: ['bio1'], w: .04, n: 'línea del bosque' }, { ids: ['bio2'], w: .04, n: 'M01 y M02' }, { ids: ['bio3'], w: .04, n: 'M03 a M05' }, { ids: ['bio4'], w: .04, n: 'M06 a M09' }, { ids: ['bio5'], w: .04, n: 'M11 a M15' },
-  { ids: ['partidoB'], w: .08, n: 'partido BIOGLOW' }, { ids: ['torneo'], w: .09, n: 'torneo BIOGLOW' }
+  { ids: ['partidoB'], w: .07, n: 'partido BIOGLOW' }, { ids: ['torneo'], w: .08, n: 'torneo BIOGLOW' }
 ];
 const pctTxt = w => (Math.round(w * 10000) / 100).toLocaleString('es-UY');
 function mejor(id) {
@@ -859,6 +861,23 @@ const campoSigue = (A, sem) => ({
   lineas: [{ pts: trazoCurva(45, A), ancho: 3, color: 'negro' }],
   pisos: [{ tipo: 'rect', x0: 20, x1: 70, y0: 168, y1: 176, color: 'rojo', txt: 'FINAL' }]
 });
+/* Línea guía desde HOME hasta una misión: recta, una o dos curvas suaves y una franja roja al final.
+   La palanca está siempre 25 cm después del comienzo de la franja roja, en el eje de la línea. */
+const curvaGuia = (x0, tramos) => {
+  const p = [[x0, 12], [x0, 50]]; let x = x0, y = 50;
+  for (const [dx, largo] of tramos) { for (let u = 1; u <= 10; u++) { const t = u / 10; p.push([x + dx * (1 - Math.cos(Math.PI * t)) / 2, y + largo * t]); } x += dx; y += largo; }
+  return { p, x, y };
+};
+const campoGuia = (sem, x0, tramos, W = 120) => {
+  const g = curvaGuia(x0, tramos), yR = g.y + 35;
+  return {
+    W, H: yR + 50, semilla: sem, inicio: { x: x0, y: 20, h: 0 }, yFin: yR, brazo0: 90,
+    lineas: [{ pts: [...g.p, [g.x, yR + 3]], ancho: 3, color: 'negro' }],
+    pisos: [{ tipo: 'rect', x0: g.x - 15, x1: g.x + 15, y0: yR, y1: yR + 6, color: 'rojo', txt: 'FINAL' }],
+    zonas: [zona('home', x0 - 20, x0 + 20, 0, 40, 'azul', 'HOME'), zona('mision', g.x - 14, g.x + 14, yR + 16, yR + 34, 'amarillo', 'MISIÓN')],
+    objetos: [{ id: 'p1', tipo: 'palanca', x: g.x, y: yR + 25, estado: 0 }]
+  };
+};
 const campoEmpuja = (sem, by, z0, z1) => ({
   W: 100, H: 150, semilla: sem, inicio: { x: 50, y: 20, h: 0 }, brazo0: 90,
   zonas: [zona('home', 25, 75, 0, 40, 'azul', 'HOME'), zona('meta', 30, 70, z0, z1, 'verde', 'ZONA')],
@@ -989,6 +1008,7 @@ const CAMPOS = {
   rect: campoRect(1, 30, 20), rect2: campoRect(2, 50, 25), rect3: campoRect(4, 40, 15),
   empuja: campoEmpuja(1, 50, 95, 125), empuja2: campoEmpuja(2, 45, 90, 120), empuja3: campoEmpuja(5, 55, 100, 130),
   aro: campoAro(1, 50, 60, 100, 130), aro2: campoAro(2, 48, 55, 95, 125), aro3: campoAro(5, 52, 65, 105, 135),
+  guia1: campoGuia(1, 35, [[40, 55]]), guia2: campoGuia(2, 85, [[-40, 55]]), guia3: campoGuia(3, 45, [[30, 40], [-30, 40]], 110),
   mision: campoMision(1, 75, 80, 105), mision2: campoMision(2, 85, 85, 110), mision3: campoMision(5, 65, 75, 100)
 };
 
@@ -1211,6 +1231,28 @@ const ACT = {
         Cr('Usa un bloque propio', 2, llam, r.defs.length ? 'Definiste un bloque pero no lo usaste. Usa «usar …» en tu programa.' : 'No usaste ningún bloque propio. ¿Qué tramo se repite?'),
         Cr('Termina en 45 s o menos', 2, r.t <= 45 && p.estado === 1 && ok, r.t > 45 ? `Tardó ${fmt(r.t)} s. ¿Puedes ahorrar tramos o ir más rápido?` : 'El tiempo cuenta cuando la misión está completa.')];
     }
+  },
+  gui1: {
+    campo: 'guia1', accesorio: 'brazo', caja: ['mov_mover', 'mov_velocidad', 'mov_iniciar', 'mov_iniciar_dir', 'mov_detener', 'ctrl_esperar', 'ctrl_repetir_hasta', 'ctrl_si_sino', 'ctrl_esperar_hasta', 'sens_color', 'sens_luz', 'op_cmp', 'op_arit', 'num_numero', 'log_no', 'log_y_o', 'arm_mover', 'arm_pos'],
+    titulo: 'Línea guía hasta la palanca', situacion: 'Esta mesa tiene una línea guía que sale de HOME y lleva hasta una misión. La palanca está siempre 25 cm después del comienzo de la franja roja.',
+    objetivo: 'Sigue la línea hasta la franja roja, acércate a la palanca y bájala con el brazo, en 40 s o menos.',
+    inicial: [['mov_mover', { DIR: 'ADEL', VALOR: 100, UNIDAD: 'CM' }]],
+    pasos: ['Planifica: ¿qué parte sigue la línea y qué parte hace la misión?', 'Programa el seguidor de línea hasta ver rojo; después avanza lo que falta y baja el brazo.', 'Prueba los 3 escenarios: la línea dobla distinto, pero la misión siempre queda a la misma distancia de la franja roja.'],
+    analiza: 'Cuando el sensor ve rojo, ¿dónde está la punta del brazo? Mira la grilla: ¿cuántos centímetros faltan hasta la palanca?',
+    pista: 'Reusa tu seguidor de «Sigue la línea» con «repetir hasta que el sensor vea rojo». Después: detener, avanzar unos centímetros y bajar el brazo a 0°.',
+    criterios: [['Sigue la línea hasta la franja roja', 3], ['No pierde la línea (nunca a más de 4 cm por más de 0,5 s)', 2], ['Baja la palanca con el brazo', 3], ['Usa la luz reflejada o el color', 1], ['Termina en 40 s o menos', 1]],
+    evalua: r => {
+      const L = r.campo.lineas[0], sp = sensorPunto(r.pose), p = objDe(r, 'p1'), llega = !r.choque && (sp.y >= r.campo.yFin - 2 || p.estado === 1), fuera = r.fueraMax > .5;
+      const sens = r.trace.some(t => t.tipo === 'cond' && (t.sensor === 'luz' || t.sensor === 'color'));
+      const ang = r.pose.h * DEG, falta = (p.x - r.pose.x) * Math.sin(ang) + (p.y - r.pose.y) * Math.cos(ang) - RB.alcance;
+      const donde = Math.abs(falta) <= 6 ? 'La punta del brazo quedó cerca: ¿bajó el brazo después de frenar, hasta 0°?' : falta > 0 ? `A la punta del brazo le faltaron unos ${fmt(Math.round(falta))} cm para llegar a la palanca.` : `El robot se pasó: la punta del brazo quedó unos ${fmt(Math.round(-falta))} cm más allá de la palanca.`;
+      return [
+        Cr('Sigue la línea hasta la franja roja', 3, llega, r.choque ? NOTA_BORDE : `Terminó a ${fmt(Math.max(0, r.campo.yFin - sp.y))} cm de la franja roja. ¿En qué curva se escapó?`, Math.min(2, 2 * r.progMax)),
+        Cr('No pierde la línea (nunca a más de 4 cm por más de 0,5 s)', 2, !fuera, `Estuvo a más de 4 cm de la línea durante ${fmt(r.fueraMax)} s seguidos. En las curvas, ¿corriges lo bastante rápido?`, 2 * clamp(1 - (r.fueraMax - .5) / 1.5, 0, 1) * .5),
+        Cr('Baja la palanca con el brazo', 3, p.estado === 1, llega ? `La palanca sigue arriba. ${donde}` : 'Primero hay que llegar a la franja roja siguiendo la línea.'),
+        Cr('Usa la luz reflejada o el color', 1, sens, 'El programa no usa el sensor de color. Sin él, el robot no puede seguir una línea que dobla distinto en cada escenario.'),
+        Cr('Termina en 40 s o menos', 1, p.estado === 1 && r.t <= 40, p.estado === 1 ? `Tardó ${fmt(r.t)} s. ¿Puedes ir un poco más rápido en las rectas?` : 'El tiempo cuenta cuando la palanca queda abajo.')];
+    }
   }
 };
 
@@ -1222,6 +1264,7 @@ ACT.myb1.variantes = [{ campo: 'rect' }, { campo: 'rect2' }, { campo: 'rect3' }]
 ACT.acc1.variantes = [{ campo: 'empuja' }, { campo: 'empuja2' }, { campo: 'empuja3' }];
 ACT.acc2.variantes = [{ campo: 'aro' }, { campo: 'aro2' }, { campo: 'aro3' }];
 ACT.mis1.variantes = [{ campo: 'mision' }, { campo: 'mision2' }, { campo: 'mision3' }];
+ACT.gui1.variantes = [{ campo: 'guia1' }, { campo: 'guia2' }, { campo: 'guia3' }];
 
 /* ---------- Módulos 3, 4 y 5: datos del partido, del proyecto y de los valores ---------- */
 const RELOJ = 150, FICHAS_INI = 6, FICHAS_PTS = { 6: 50, 5: 40, 4: 30, 3: 20, 2: 10, 1: 5, 0: 0 };   /* tabla propia, inspirada en la liga (no es la oficial) */
@@ -1241,7 +1284,7 @@ const FICHAS_B = { 6: 50, 5: 50, 4: 35, 3: 25, 2: 15, 1: 10, 0: 0 };
 const enZB = (zid, o) => !!o && !o.llevado && enZona(zonaDe(CAMPOS.bioglow, zid), o);
 const cont = (ob, id) => objEn(ob, id)?.cont || 0;
 const MISIONES_B = [
-  { id: 'M01', n: 'Vigilancia con dron', en: 'Drone Survey', max: 30, col: 'c-az', lab: [100, 13], txt: 'Empuja la manivela del riel (el dron se eleva: 20). Bono: baja el brazo sobre el mapa LiDAR en el área de vigilancia (+10).', puntaje: ob => (cont(ob, 'b1') ? 20 : 0) + (objEn(ob, 'p1').estado ? 10 : 0) },
+  { id: 'M01', n: 'Vigilancia del bosque', en: 'Drone Survey', max: 30, col: 'c-az', lab: [100, 13], txt: 'Empuja la manivela del riel (el modelo de vigilancia sube: 20). Bono: baja el brazo sobre el mapa LiDAR en el área de vigilancia (+10).', puntaje: ob => (cont(ob, 'b1') ? 20 : 0) + (objEn(ob, 'p1').estado ? 10 : 0) },
   { id: 'M02', n: 'Semillas que explotan', en: 'Exploding Seeds', max: 30, col: 'c-am', lab: [74, 63], txt: 'Cada empujón al tallo suelta una semilla: 10 por semilla, hasta 3.', puntaje: ob => 10 * cont(ob, 'b2') },
   { id: 'M03', n: 'Da vuelta la roca', en: 'Flip the Rock', max: 30, col: 'c-gr', lab: [33, 76], txt: 'Primer empujón: la roca gira y baja la bandera (20). Segundo empujón: la roca vuelve a su lugar (+10).', puntaje: ob => [0, 20, 30][cont(ob, 'b3')] },
   { id: 'M04', n: 'Hojas de la suerte', en: 'Lucky Leaves', max: 30, col: 'c-ve', lab: [44, 108], txt: 'Saca las hojas del nido sin mover al grillo: 1 hoja = 10; las 2 hojas con el grillo en su lugar = 30.', puntaje: ob => { const k = objEn(ob, 'k4'), n = ['l4a', 'l4b'].filter(i => !enZona(zonaDe(CAMPOS.bioglow, 'nido4'), objEn(ob, i))).length, katy = enZB('habitat4', k); return (katy && n >= 1 ? 10 : 0) + (katy && n === 2 && !movido(k) ? 20 : 0); } },
@@ -1451,12 +1494,12 @@ Object.assign(ACT, {
         Cr('Usa el sensor de color', 1.5, sens, 'El programa no mira el sensor de color ni la luz reflejada.'),
         Cr('Termina en HOME', 1.5, x.enHome, 'El robot no volvió a HOME.'), Cr('No pierde fichas', 1, x.fichas === FICHAS_INI, 'Hubo una interrupción: pierdes una ficha.')]; } },
   bio2: { ...baseBio, comp: { modo: 'practica' }, salidas: 4,
-    titulo: 'Dron y semillas', situacion: 'El dron tiene que despegar para vigilar el bosque, y el tallo tiene semillas listas para explotar.',
-    objetivo: 'Cumple M01 (dron + mapa LiDAR) y M02 (3 semillas) con una o varias salidas y vuelve a HOME.',
+    titulo: 'Vigilancia y semillas', situacion: 'El modelo de vigilancia tiene que subir para observar el bosque, y el tallo tiene semillas listas para explotar.',
+    objetivo: 'Cumple M01 (vigilancia + mapa LiDAR) y M02 (3 semillas) con una o varias salidas y vuelve a HOME.',
     pasos: ['M01 está en el riel junto a la pared sur; M02, en el tallo de la columna C.', 'Cada salida sale de HOME y vuelve a HOME.', 'Las misiones cumplidas quedan en la mesa hasta «Nuevo intento».'],
     analiza: 'M02 da 10 puntos por cada empujón. ¿Cómo empujas 3 veces sin volver a HOME?',
     pista: 'Para empujar otra vez, retrocede unos 8 cm y vuelve a avanzar. El mapa LiDAR se activa bajando el brazo a unos 20 cm de él.',
-    criterios: [['M01 · Vigilancia con dron (30 pts)', 3.5], ['M02 · Semillas que explotan (30 pts)', 3.5], ['La última salida termina en HOME', 1.5], ['No pierde fichas de precisión', 1.5]],
+    criterios: [['M01 · Vigilancia del bosque (30 pts)', 3.5], ['M02 · Semillas que explotan (30 pts)', 3.5], ['La última salida termina en HOME', 1.5], ['No pierde fichas de precisión', 1.5]],
     evalua: x => [...critMisiones(x, ['M01', 'M02'], [3.5, 3.5]), ...critHome(x, 1.5, 1.5)] },
   bio3: { ...baseBio, comp: { modo: 'practica' }, salidas: 4,
     titulo: 'Roca, hojas y raíces', situacion: 'En el oeste del bosque hay una roca para dar vuelta, un nido con hojas y una raíz que quiere estirarse.',
@@ -1766,7 +1809,7 @@ const LECTURAS = {
       <div class="brick c-ve"><b>Caja</b><span class="t">Se empuja con el frente, con la pala o con el brazo abajo.</span></div>
       <div class="brick c-ro"><b>Aro</b><span class="t">Se engancha con el brazo abajo y se suelta al subirlo.</span></div>
     </div></div>
-    ${donde('Ecología', 'Los guardaparques usan drones para vigilar bosques y contar árboles sin pisar el suelo.')}
+    ${donde('Ecología', 'Los guardaparques usan cámaras trampa y mapas para vigilar el bosque y contar árboles sin dañarlo.')}
     <div class="tarjeta"><h3>Tus desafíos</h3>${desafios('b2')}</div>`,
   b3: () => `${cabeza('b3', 'Todas las misiones del bosque', 'Divide la mesa en zonas. En cada desafío practicas las misiones de una zona.')}
     <div class="conceptos n3">
@@ -1801,7 +1844,7 @@ const LECTURAS = {
       <div class="brick c-ce"><b>Giro preciso</b><span class="t">Gira hasta que el giroscopio marque el ángulo.</span>${bd('sens', 'girar a la derecha hasta que el giroscopio marque ' + nn(90) + ' °', 1)}</div>
       <div class="brick c-ce"><b>Recto</b><span class="t">Avanza y corrige la deriva.</span>${bd('sens', 'mover adelante ' + nn(30) + ' cm manteniendo el rumbo con el giroscopio', 1)}</div>
     </div></div>
-    ${donde('Tecnología', 'El celular gira la pantalla gracias a un giroscopio. Los aviones y los drones lo usan para mantener el rumbo.')}
+    ${donde('Tecnología', 'El celular gira la pantalla gracias a un giroscopio. Los aviones y los barcos lo usan para mantener el rumbo.')}
     <div class="tarjeta"><h3>Tus desafíos</h3>${desafios('m1a')}</div>`,
 
   m1b: () => `${cabeza('m1b', 'Frenar con el sensor de distancia', 'En la liga te acercas a un modelo sin chocarlo. El sensor te dice cuánto falta.')}
@@ -1864,7 +1907,21 @@ const LECTURAS = {
 
   m2r: () => lecturaReto('m2r', 'Reto del módulo: misión con accesorio', 2, ['Palanca primero, caja después: ¿qué tramo se repite?', 'Crea un bloque propio y baja el brazo a tiempo.', 'Mira el reloj: tienes 45 s.']),
 
-  /* ===== Módulo 3 · Juego del robot ===== */
+  /* ===== Módulo 5 · Mesa de práctica ===== */
+  m3g: () => `${cabeza('m3g', 'Líneas guía hasta la misión', 'Un paso intermedio antes de la mesa: primero llegas a la misión siguiendo una línea, después aprendes a llegar sin ella.')}
+    <div class="analiza"><b>Ojo:</b> en la mesa oficial <b>no hay líneas que lleven a las misiones</b>. Solo hay algunos tramos cortos de línea que sirven de referencia para corregir la posición. Esta mesa con línea guía es solo para practicar: como las rueditas de una bicicleta.</div>
+    <div class="trio">
+      <div class="brick c-az mini"><span class="ico" data-i="sensor"></span><b>Sigue</b><span class="t">El seguidor de línea te lleva por la curva sin medir distancias.</span></div>
+      <div class="brick c-am mini"><span class="ico" data-i="reporte"></span><b>Detecta</b><span class="t">La franja roja avisa que la misión está cerca.</span></div>
+      <div class="brick c-ro mini"><span class="ico" data-i="bloques"></span><b>Cumple</b><span class="t">Avanza lo que falta y usa el brazo.</span></div>
+    </div>
+    <div class="tarjeta"><h3>Un programa, tres escenarios</h3><p class="lead">La línea dobla a la derecha, a la izquierda o en «S». Tu programa tiene que funcionar en los tres sin cambiar nada: por eso no sirve medir la curva en centímetros, hay que <b>seguir</b> la línea con el sensor.</p>
+      <div class="pila-demo">${bd('ctrl', 'repetir hasta que ' + bd('sens', 'el sensor de color ve rojo', 1), 1)}
+        <span class="sangria">${bd('ctrl', 'si ' + bd('log', bd('sens', 'luz reflejada (%)', 1) + ' &lt; ' + nn(50), 1) + ' entonces … si no …', 1)}</span>
+        ${bd('mov', 'detener movimiento')}${bd('mov', 'mover adelante ' + nn('?') + ' cm')}${bd('arm', 'brazo a la posición ' + nn(0) + ' °')}</div></div>
+    ${donde('Logística', 'En un depósito, el robot sigue la cinta del piso hasta la estantería y recién ahí usa la pinza para tomar la caja.')}
+    <div class="tarjeta"><h3>Tu desafío</h3>${desafios('m3g')}</div>`,
+
   m3a: () => `${cabeza('m3a', 'Reglas de la mesa de práctica', 'Antes de la mesa oficial, practica las reglas en una mesa más chica: la de los humedales.')}
     <div class="analiza"><b>Ojo:</b> esta mesa es <b>original</b> de este recurso, no es de la competencia. Tiene 5 misiones para aprender las reglas. En el módulo 7 juegas en la mesa oficial BIOGLOW.</div>
     <figure class="figura">${svgMesa()}<figcaption>Mesa «Humedales del Uruguay»: 236 × 114 cm. HOME está a la izquierda.</figcaption></figure>
