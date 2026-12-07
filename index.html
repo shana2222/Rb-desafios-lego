@@ -509,6 +509,8 @@ body.tg-arrastrando{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .que-hacer .qh-grupo{font-weight:900;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--enlace);margin-top:4px}
 .plan-modal .plan-cols.seis{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tg-sug{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;margin-bottom:10px;font-size:.9rem}.tg-sug>span{flex:1 1 260px}
+.mv-pliegue summary{cursor:pointer;font-weight:800;font-size:.78rem;color:var(--enlace);padding:2px 0;list-style:none}.mv-pliegue summary::-webkit-details-marker{display:none}
+.mv-pliegue[open] summary{color:var(--muted)}.mv-pliegue summary:focus-visible{outline:3px solid #0B5FFF;outline-offset:2px;border-radius:4px}
 .mv{margin:6px 0 2px;border-radius:8px;overflow:hidden;background:#2B2B2B;max-width:420px}
 .mv-svg{display:block;width:100%;height:auto}
 .mv figcaption{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;background:#1D1D1B;color:#FFF6E5;font-size:.76rem;line-height:1.3;min-height:3.1em}
@@ -2576,7 +2578,7 @@ function htmlPreguntaPlan(mesa) {
 }
 function htmlQueHacer(mesa) {
   const p = plan(mesa), M = MESAS[mesa], usadas = new Set(p.s.flat());
-  const item = id => { const m = misionDe(id, mesa); return `<li><span class="qh-cab"><b>${m.id}</b> ${esc(m.n)}<small>${m.max} pts</small></span><span class="qh-txt">${esc(m.txt)}</span>${mesa === 'bioglow' ? htmlMV(m.id) : ''}</li>`; };
+  const item = id => { const m = misionDe(id, mesa); return `<li><span class="qh-cab"><b>${m.id}</b> ${esc(m.n)}<small>${m.max} pts</small></span><span class="qh-txt">${esc(m.txt)}</span>${mesa === 'bioglow' && MV[m.id] ? `<details class="mv-pliegue"><summary>▶ Ver cómo lo hace el robot</summary>${htmlMV(m.id)}</details>` : ''}</li>`; };
   const grupos = p.s.map((l, i) => l.length ? `<li class="qh-grupo">Salida ${i + 1}</li>${l.map(item).join('')}` : '').join('');
   const libres = M.misiones.filter(m => !usadas.has(m.id));
   return `<div class="que-hacer"><h3>Qué hacer en cada misión</h3><ul>${grupos}${libres.length ? `${grupos ? '<li class="qh-grupo">Sin asignar a una salida</li>' : ''}${libres.map(m => item(m.id)).join('')}` : ''}</ul></div>`;
